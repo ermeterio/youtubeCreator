@@ -6,6 +6,71 @@ uma seção no topo, sem apagar as anteriores.
 
 ---
 
+## 2026-11-30 (décima segunda execução)
+
+**Resultado: nenhuma fonte nova validada por teste real (critério 1) —
+bloqueio de rede confirmado pela décima segunda execução consecutiva (mais
+de 8 semanas). Mesmo estado exato da 9ª-11ª execução; nenhum avanço
+bibliográfico novo além do já registrado.**
+
+### Reconfirmação do bloqueio
+- `get_environment` desta execução devolve o mesmo estado já registrado nas
+  três execuções anteriores: ambiente "Default" (pessoal, usado por todas as
+  sessões), `network.type = "limited"`, **`allowed_hosts: []`**,
+  `saved_for_session_repositories: []`. Nada mudou.
+- Teste real novo: `WebFetch` em `https://images-api.nasa.gov/search?q=nebula&media_type=image`
+  (fonte já em produção no pipeline) → `getaddrinfo ENOTFOUND
+  images-api.nasa.gov`, mesmo padrão exato das onze execuções anteriores.
+  Não repeti o teste via `curl`/proxy status desta vez porque o resultado já
+  está sobejamente confirmado nas execuções anteriores (mesmo erro, mesma
+  causa raiz identificada na 9ª execução) - reconfirmar via `WebFetch` já
+  basta pra constatar que nada mudou.
+- `WebSearch` continua funcionando normalmente (mesma observação da 11ª
+  execução) - permite pesquisa bibliográfica, mas não permite o teste real
+  de endpoint exigido pelo critério 1 da tarefa.
+- Não tentei `create_environment`/`update_environment` nesta execução, pelo
+  mesmo motivo já registrado desde a 9ª execução (recusa por falta de
+  aprovação humana síncrona numa rotina automática). Ação necessária do
+  usuário é a mesma de sempre (ver abaixo).
+
+### Revisão bibliográfica desta execução (sem teste real possível)
+- **AstroPix** (`astropix.org`/`astropix.ipac.caltech.edu`): `WebSearch`
+  novo confirma de novo que a doc pública ("For Developers", "About
+  Searches") descreve busca por `name`/`q` (texto) ou `ra`/`dec`/`radius`
+  (coordenadas) e menciona saída em XML ou JSON, mas **ainda não expõe o
+  nome do parâmetro de formato** nos resultados indexados (ex.
+  `format=json`) - mesma lacuna já registrada na 10ª/11ª execução, sem
+  avanço. Sem teste real possível (bloqueio de rede). Sem mudança de
+  prioridade.
+- **NASA Mars Rover Photos API** (`api.nasa.gov/mars-photos/api/v1/...`):
+  `WebSearch` novo reconfirma o endpoint e parâmetros já documentados na 9ª
+  execução (`rovers/{rover}/photos?sol=`/`earth_date=`, `camera=`, chave
+  gratuita igual à já usada pra APOD) - nenhuma informação nova além do já
+  registrado. Continua no topo da fila de candidatos pendentes de teste
+  real, sem mudança de prioridade.
+- Nenhum candidato genuinamente novo (fora dos já citados nas 11 execuções
+  anteriores) surgiu nesta busca bibliográfica.
+
+Sem mudança nos demais candidatos pendentes (Helioviewer, Openverse,
+Smithsonian Open Access, USGS Astrogeology/STAC, Chandra, NOAA/aurora,
+Europeana, MAST) nem nos já descartados (JAXA, Flickr direto, Unsplash,
+Pexels, DLR, Library of Congress, Rubin Observatory, ESA JUICE/Solar
+Orbiter, NASA SVS, DONKI, PDS Imaging Atlas).
+
+**Nenhuma fonte nova encontrada em 2026-11-30** no sentido estrito do
+critério 1 (teste real) — bloqueio de rede confirmado pela décima segunda
+vez consecutiva, estado idêntico ao da 9ª-11ª execução. Sem avanço
+bibliográfico novo desta vez (AstroPix e Mars Rover Photos reconfirmados,
+sem informação adicional).
+
+Ação necessária do usuário, igual às onze execuções anteriores: abrir esta
+rotina manualmente numa sessão interativa e aprovar a criação/troca de
+ambiente, ou adicionar os hosts de produção e pendentes à allowlist do
+ambiente "Default" (ou de um ambiente dedicado a este repositório) em
+Settings do ambiente cloud.
+
+---
+
 ## 2026-11-23 (décima primeira execução)
 
 **Resultado: nenhuma fonte nova validada por teste real (critério 1) —
