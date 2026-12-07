@@ -6,6 +6,100 @@ uma seção no topo, sem apagar as anteriores.
 
 ---
 
+## 2026-12-07 (décima terceira execução)
+
+**Resultado: nenhuma fonte nova validada por teste real (critério 1) —
+bloqueio de rede confirmado pela décima terceira execução consecutiva (mais
+de 9 semanas). Achado crítico nesta execução, fora do critério 1 mas de alto
+valor prático: a fonte já em produção NASA APOD (`api.nasa.gov/planetary/apod`,
+usada por `fetch_apod()` em `pipeline/visual_source.py`) aparenta estar
+quebrada/retornando placeholder desde ~01/12/2026.**
+
+### Reconfirmação do bloqueio de rede (mesmo estado, 13ª vez)
+- `get_environment` nesta execução: ambiente "Default", `network.type =
+  "limited"`, **`allowed_hosts: []`** — idêntico às doze execuções
+  anteriores.
+- `WebFetch` em `https://images-api.nasa.gov/search?q=nebula&media_type=image`
+  (fonte já em produção) → `getaddrinfo ENOTFOUND images-api.nasa.gov`, mesmo
+  padrão exato das doze execuções anteriores.
+- `WebSearch` continua funcionando normalmente — permite pesquisa
+  bibliográfica, mas não o teste real de endpoint exigido pelo critério 1.
+
+### Achado crítico: NASA APOD legado (`api.nasa.gov/planetary/apod`) parece estar sendo desativado
+Pesquisa bibliográfica nova (`WebSearch`; não testável por `WebFetch` por
+causa do bloqueio de rede) encontrou múltiplos relatos independentes de
+desenvolvedores (issues/PRs em vários repositórios GitHub, incluindo
+`nasa/apod-api#172` "APOD's main NASA site is moving" e
+`lucidbeaming/nasa-iod#8` "Feed shows NASA logo placeholders:
+api.nasa.gov/planetary/apod no longer returns APOD data") relatando que:
+- A NASA migrou o site principal do APOD de `apod.nasa.gov` para
+  `science.nasa.gov/apod` (datas relatadas inconsistentes entre fontes:
+  29/09/2026 e 10/09/2026 segundo diferentes issues/PRs).
+- O endpoint legado `api.nasa.gov/planetary/apod` — exatamente o usado por
+  `NASA_APOD_URL` em `pipeline/visual_source.py:44` / `fetch_apod()` — teria
+  sido arquivado/descontinuado por volta de 01/12/2026, segundo o próprio
+  README do repo open-source `nasa/apod-api` (projeto que originou a API
+  oficial).
+- Vários relatos dizem que o endpoint legado **ainda responde, mas
+  silenciosamente retorna um placeholder** (logo genérico "NASA Science")
+  em vez da imagem real do dia — ou seja, a chamada pode não falhar com erro
+  HTTP, só devolver conteúdo errado. Isso é particularmente arriscado pro
+  pipeline: `fetch_apod()` pode continuar "funcionando" sem exceção, mas
+  gerando vídeos com a imagem de placeholder da NASA em vez de uma foto real
+  de astronomia.
+- O substituto apontado por vários desenvolvedores é
+  `https://science.nasa.gov/wp-json/wp/v2/apod-basic` (endpoint WordPress,
+  relatado como **sem necessidade de API key**, embora um exemplo mostre uso
+  de `?api_key=DEMO_KEY` como parâmetro opcional/ignorado). Campos
+  relatados: `date`, `post_id`, `title`, `permalink`, `hdurl` (imagem em alta
+  resolução — mas pode apontar pra outro placeholder em dias de múltiplas
+  imagens/vídeo, exigindo fallback pra `basic_html`), `basic_html`,
+  `basic_html_url`. **Não encontrei confirmação de um campo de
+  licença/copyright equivalente ao `copyright` da API antiga** — precisaria
+  verificar item a item antes de confiar em uso comercial automático.
+- **Não foi possível testar de verdade nenhum dos dois endpoints nesta
+  execução** (bloqueio de rede de sempre) — tudo acima é relato de terceiros
+  (issues/PRs do GitHub), não confirmação direta via `WebFetch`/`curl`. Pode
+  haver imprecisão nas datas exatas.
+
+**Ação recomendada (fora do escopo desta rotina, que não altera `.py`):**
+validar manualmente (`curl`/navegador) se `api.nasa.gov/planetary/apod`
+ainda retorna a imagem real do dia (comparar `title`/`url` da resposta com
+o APOD oficial de hoje em science.nasa.gov/apod) e, se confirmado o
+placeholder, migrar `fetch_apod()` pro novo endpoint
+`science.nasa.gov/wp-json/wp/v2/apod-basic` (ajustando o parsing para
+`hdurl`/`basic_html` em vez dos campos atuais). Isso é uma mudança de código
+real, fora do escopo desta execução (só pesquisa + documentação).
+
+### Revisão bibliográfica de candidatos (sem teste real possível, mesmo bloqueio)
+- Nenhum avanço na lacuna do AstroPix (parâmetro `format=json` do endpoint
+  `astropix.ipac.caltech.edu/search` ainda não confirmado — mesma lacuna da
+  10ª-12ª execução).
+- Nenhum candidato genuinamente novo de FONTE DE IMAGEM (critérios 1-4 da
+  tarefa) encontrado nesta busca além do já registrado nas doze execuções
+  anteriores.
+
+Sem mudança nos demais candidatos pendentes (Mars Rover Photos/EPIC,
+Helioviewer, Openverse, Smithsonian Open Access, USGS Astrogeology/STAC,
+Chandra, NOAA/aurora, Europeana, MAST) nem nos já descartados (JAXA, Flickr
+direto, Unsplash, Pexels, DLR, Library of Congress, Rubin Observatory, ESA
+JUICE/Solar Orbiter, NASA SVS, DONKI, PDS Imaging Atlas).
+
+**Nenhuma fonte nova encontrada em 2026-12-07** no sentido estrito do
+critério 1 (teste real) — bloqueio de rede confirmado pela décima terceira
+vez consecutiva. Achado relevante fora do critério 1: possível quebra
+silenciosa da fonte NASA APOD já em produção (ver acima) — recomenda-se
+verificação manual e, se confirmada, migração de código (fora do escopo
+desta rotina).
+
+Ação necessária do usuário, igual às doze execuções anteriores: abrir esta
+rotina manualmente numa sessão interativa e aprovar a criação/troca de
+ambiente, ou adicionar os hosts de produção e pendentes à allowlist do
+ambiente "Default" (ou de um ambiente dedicado a este repositório) em
+Settings do ambiente cloud.
+
+---
+
 ## 2026-11-30 (décima segunda execução)
 
 **Resultado: nenhuma fonte nova validada por teste real (critério 1) —
