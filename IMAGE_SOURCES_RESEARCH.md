@@ -6,6 +6,89 @@ uma seção no topo, sem apagar as anteriores.
 
 ---
 
+## 2026-12-14 (décima quarta execução)
+
+**Resultado: nenhuma fonte nova validada por teste real (critério 1) —
+bloqueio de rede confirmado pela décima quarta execução consecutiva (mais de
+9 semanas). Nenhum avanço bibliográfico novo além do já registrado; o achado
+crítico da execução anterior sobre a possível quebra do NASA APOD legado
+permanece NÃO CONFIRMADO, sem evidência nova em nenhum dos dois sentidos.**
+
+### Reconfirmação do bloqueio de rede (mesmo estado, 14ª vez)
+- `get_environment` nesta execução: ambiente "Default" (pessoal, usado por
+  todas as sessões), `network.type = "limited"`, **`allowed_hosts: []`** —
+  idêntico às treze execuções anteriores.
+- `WebFetch` em `https://images-api.nasa.gov/search?q=nebula&media_type=image`
+  (fonte já em produção) → `getaddrinfo ENOTFOUND images-api.nasa.gov`, mesmo
+  padrão exato das treze execuções anteriores.
+- `WebSearch` continua funcionando normalmente — permite pesquisa
+  bibliográfica, mas não o teste real de endpoint exigido pelo critério 1.
+
+### Acompanhamento do achado crítico da 13ª execução (NASA APOD legado)
+Nova busca bibliográfica (`WebSearch`) tentando confirmar ou refutar o relato
+da execução anterior (de que `api.nasa.gov/planetary/apod` estaria
+descontinuado/retornando placeholder desde ~01/12/2026) não encontrou nem
+confirmação nem refutação direta:
+- Um diretório de APIs de terceiros (apis.io) ainda lista o endpoint em
+  `api.nasa.gov` como API "atual" em perfil de 2026, sem menção a
+  descontinuação.
+- Um bug report do KDE (outubro/2026) menciona um patch para "atualizar o
+  plugin APOD pra nova API da NASA" e referencia imagens em
+  `science.nasa.gov`, mas é fonte secundária e não confirma que o endpoint
+  legado parou de funcionar — só sugere que existe alguma mudança em curso.
+- Não foi possível acessar o README/release notes oficiais do repo
+  `nasa/apod-api` no GitHub (mesmo bloqueio de rede) nem testar
+  `api.nasa.gov/planetary/apod` ou `science.nasa.gov/wp-json/wp/v2/apod-basic`
+  diretamente.
+- **Conclusão**: achado da 13ª execução permanece como alerta não verificado,
+  não como fato confirmado. Mantém-se a mesma recomendação de verificação
+  manual (fora do escopo desta rotina).
+
+### Revisão bibliográfica de candidatos (sem teste real possível, mesmo bloqueio)
+- **JPL Photojournal** investigado de novo por um ângulo diferente (busca
+  direta por "API"/"JSON" em vez de só a política de imagem) — mesma
+  conclusão já registrada: não existe endpoint JSON próprio documentado:
+  apenas a política de uso de imagem (`jpl.nasa.gov/jpl-image-use-policy`,
+  "podem ser usadas para qualquer finalidade sem permissão prévia", exceto
+  itens de terceiros sinalizados na legenda). Continua sendo só um
+  refinamento de crédito/filtro pra fonte NASA Images API já em produção
+  (ver execução anterior que registrou isso), não uma fonte nova.
+- **Smithsonian Open Access API** reconfirmado sem mudança:
+  `api.si.edu/openaccess/api/v1.0`, busca geral em `/search` e por categoria
+  em `/category/{cat}/search` (`science_technology` é a categoria mais
+  provável pro acervo de astronomia do Center for Astrophysics | Harvard &
+  Smithsonian), licença CC0 1.0 explícita, chave gratuita via
+  `api.data.gov/signup/`. Mesmos detalhes já documentados em execuções
+  anteriores (ver 9ª/11ª execução) — nenhuma informação nova. Um espelho de
+  terceiro (doc de um MCP server não-oficial) alega que a API "atualmente
+  não retorna URL de imagem/dados de mídia em respostas de conteúdo
+  detalhado" — ponto de atenção novo a verificar contra a doc oficial
+  (`edan.si.edu/openaccess/docs/`) quando o teste real for possível, já que
+  isso poderia inviabilizar o uso como fonte de IMAGEM (e não só de
+  metadados) mesmo com a licença CC0 confirmada.
+- Nenhum candidato genuinamente novo de FONTE DE IMAGEM (critérios 1-4 da
+  tarefa) encontrado nesta busca além do já registrado nas treze execuções
+  anteriores.
+
+Sem mudança nos demais candidatos pendentes (Mars Rover Photos/EPIC,
+Helioviewer, Openverse, Wikimedia Commons, USGS Astrogeology/STAC, Chandra,
+NOAA/aurora, Europeana, MAST, AstroPix) nem nos já descartados (JAXA, Flickr
+direto, Unsplash, Pexels, DLR, Library of Congress, Rubin Observatory, ESA
+JUICE/Solar Orbiter, NASA SVS, DONKI, PDS Imaging Atlas).
+
+**Nenhuma fonte nova encontrada em 2026-12-14** no sentido estrito do
+critério 1 (teste real) — bloqueio de rede confirmado pela décima quarta vez
+consecutiva. Achado novo relevante: possível limitação de dados de imagem na
+Smithsonian Open Access API (ver acima), a verificar quando houver rede.
+
+Ação necessária do usuário, igual às treze execuções anteriores: abrir esta
+rotina manualmente numa sessão interativa e aprovar a criação/troca de
+ambiente, ou adicionar os hosts de produção e pendentes à allowlist do
+ambiente "Default" (ou de um ambiente dedicado a este repositório) em
+Settings do ambiente cloud.
+
+---
+
 ## 2026-12-07 (décima terceira execução)
 
 **Resultado: nenhuma fonte nova validada por teste real (critério 1) —
